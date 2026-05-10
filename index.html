@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2S TechMent | ML Prediction Portal</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input[type="text"], 
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        #result {
+            margin-top: 2rem;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+            text-align: center;
+            border: 1px solid var(--primary);
+            background: #eff6ff;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            font-style: italic;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>2S TechMent</h1>
+        <p>Advanced Computer Diagnostics & ML Prediction</p>
+    </div>
+
+    <form id="predictionForm">
+        <div class="form-group">
+            <label for="deviceModel">Device Model / Name</label>
+            <input type="text" id="deviceModel" placeholder="e.g. Dell XPS 15" required>
+        </div>
+
+        <div class="form-group">
+            <label for="usageYears">Years of Usage</label>
+            <input type="number" id="usageYears" placeholder="0" min="0" step="0.1">
+        </div>
+
+        <div class="form-group">
+            <label for="imageUpload">Upload Device Image (for Analysis)</label>
+            <input type="file" id="imageUpload" accept="image/*">
+        </div>
+
+        <button type="submit" id="submitBtn">Analyze & Predict</button>
+    </form>
+
+    <div id="loading" class="loading">Processing data...</div>
+    <div id="result"></div>
+</div>
+
+<script>
+    const form = document.getElementById('predictionForm');
+    const resultDiv = document.getElementById('result');
+    const loading = document.getElementById('loading');
+    const API_URL = 'https://YOUR_API_URL_HERE/predict'; // Replace with your actual endpoint
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // UI State management
+        resultDiv.style.display = 'none';
+        loading.style.display = 'block';
+
+        // Prepare Multi-part Form Data
+        const formData = new FormData();
+        formData.append('model', document.getElementById('deviceModel').value);
+        formData.append('usage', document.getElementById('usageYears').value);
+        
+        const fileInput = document.getElementById('imageUpload');
+        if (fileInput.files[0]) {
+            formData.append('image', fileInput.files[0]);
+        }
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                body: formData, // Fetch automatically sets Content-Type for FormData
+            });
+
+            if (!response.ok) throw new Error('Prediction request failed');
+
+            const data = await response.json();
+            
+            // Show result
+            loading.style.display = 'none';
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<strong>Prediction Result:</strong><br>${data.prediction || JSON.stringify(data)}`;
+            
+        } catch (error) {
+            loading.style.display = 'none';
+            resultDiv.style.display = 'block';
+            resultDiv.style.borderColor = '#ef4444';
+            resultDiv.style.background = '#fef2f2';
+            resultDiv.innerHTML = `<span style="color: #dc2626;">Error: ${error.message}</span>`;
+        }
+    });
+</script>
+
+</body>
+</html>
